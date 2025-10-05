@@ -1,103 +1,172 @@
+"use client";
+
+import { Suspense } from "react";
+import * as React from "react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
+import { TermCode, USER, PRE_ARRIVAL_STEPS } from "@/data/seed";
+import { useStore } from "@/lib/store";
+import { TermSwitcher } from "@/components/TermSwitcher";
+import { PreArrivalProgress } from "@/components/PreArrivalProgress";
+import { HousingActions } from "@/components/HousingActions";
+import { HousingCard } from "@/components/HousingCard";
+import { DiningCard } from "@/components/DiningCard";
+import { EventLog } from "@/components/EventLog";
+import { LiveRegion } from "@/components/A11yHelpers";
+import { ContactInfoDialog } from "@/components/ContactInfoDialog";
+import { Button } from "@/components/ui/button";
 
-export default function Home() {
+function HomePage() {
+  const searchParams = useSearchParams();
+  const term = (searchParams.get("term") || "2025-09") as TermCode;
+  const [contactDialogOpen, setContactDialogOpen] = React.useState(false);
+  
+  const preArrivalByTerm = useStore((state) => state.preArrivalByTerm);
+  const setPreArrivalStep = useStore((state) => state.setPreArrivalStep);
+  const setLiveMessage = useStore((state) => state.setLiveMessage);
+  const addEvent = useStore((state) => state.addEvent);
+
+  const currentStep = preArrivalByTerm[term];
+
+  const handleStepClick = (stepIndex: number) => {
+    if (stepIndex < currentStep) {
+      setPreArrivalStep(term, stepIndex);
+      setLiveMessage(
+        `Pre-arrival progress set to: ${PRE_ARRIVAL_STEPS[stepIndex]}`
+      );
+      addEvent("prearrival_back", { term, step: stepIndex });
+    }
+  };
+
+  const handlePreArrivalAdvance = () => {
+    if (currentStep < PRE_ARRIVAL_STEPS.length - 1) {
+      const nextStep = currentStep + 1;
+      setPreArrivalStep(term, nextStep);
+      setLiveMessage(
+        `Pre-arrival progress advanced to: ${PRE_ARRIVAL_STEPS[nextStep]}`
+      );
+      addEvent("prearrival_next", { term, step: nextStep });
+    }
+  };
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="flex flex-col min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-gradient-to-r from-green-800 to-green-700 text-white shadow-lg">
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Image
+                src="/dartmouth-logo.png"
+                alt="Dartmouth"
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-full bg-white p-1"
+              />
+              <h1 className="text-2xl font-bold">Dartmouth Housing</h1>
+            </div>
+            <TermSwitcher />
+          </div>
         </div>
+      </header>
+
+      {/* Pre-Arrival Progress Bar */}
+      <PreArrivalProgress
+        currentStep={currentStep}
+        onStepClick={handleStepClick}
+      />
+
+      {/* Main Content */}
+      <main className="flex-1">
+        {/* Greeting */}
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold text-gray-900">
+            Hello {USER.name.split("(")[0].trim()}!
+          </h2>
+          
+          {/* Continue Button for Pre-Arrival (if not done) */}
+          {currentStep < PRE_ARRIVAL_STEPS.length - 1 && (
+            <div className="mt-4">
+              <Button
+                onClick={handlePreArrivalAdvance}
+                size="lg"
+                className="min-h-[44px]"
+              >
+                Continue Pre-Arrival Tasks →
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* 3-Column Grid - Left column edge-anchored to viewport edge */}
+        <div className="flex flex-col lg:flex-row">
+          {/* Left Column: Housing Actions (Edge-anchored for Fitts' Law - infinite width target) */}
+          <div className="lg:w-[380px] lg:min-h-[600px] flex-shrink-0 shadow-sm">
+            <HousingActions term={term} onPreArrivalClick={handlePreArrivalAdvance} />
+            <LiveRegion id="status" />
+          </div>
+
+          {/* Center & Right Columns */}
+          <div className="flex-1 max-w-6xl mx-auto w-full">
+            <div className="grid gap-6 lg:grid-cols-2 px-4 py-6 sm:px-6 lg:px-8">
+              {/* Center Column: Housing Card */}
+              <div>
+                <HousingCard term={term} />
+              </div>
+
+              {/* Right Column: Dining Card */}
+              <div>
+                <DiningCard term={term} />
+              </div>
+            </div>
+          </div>
+        </div>
+
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+      
+      {/* Footer */}
+      <footer className="border-t bg-white mt-auto">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="text-center text-sm text-gray-600">
+            <div className="mb-2">
+              <button
+                onClick={() => setContactDialogOpen(true)}
+                className="font-semibold text-green-700 hover:text-green-800 hover:underline"
+              >
+                My On Campus Contact Information
+              </button>
+            </div>
+            <div>{USER.house}</div>
+            <div>
+              <a
+                href={`mailto:${USER.email}`}
+                className="text-green-700 hover:underline"
+              >
+                {USER.email}
+              </a>
+            </div>
+            <div>
+              <a href={`tel:${USER.phone}`} className="text-green-700 hover:underline">
+                {USER.phone}
+              </a>
+            </div>
+          </div>
+        </div>
       </footer>
+
+      {/* Contact Info Dialog */}
+      <ContactInfoDialog open={contactDialogOpen} onOpenChange={setContactDialogOpen} />
+
+      {/* Event Log */}
+      <EventLog />
     </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center">Loading...</div>}>
+      <HomePage />
+    </Suspense>
   );
 }
