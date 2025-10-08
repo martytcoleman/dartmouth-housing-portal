@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { TermCode } from "@/data/seed";
 import { InterimDrawer } from "./InterimDrawer";
+import { PreArrivalDrawer } from "./PreArrivalDrawer";
+import { HousingApplicationDrawer } from "./HousingApplicationDrawer";
 import {
   Dialog,
   DialogContent,
@@ -57,11 +59,12 @@ type Action = {
 
 type HousingActionsProps = {
   term: TermCode;
-  onPreArrivalClick: () => void;
 };
 
-export function HousingActions({ term, onPreArrivalClick }: HousingActionsProps) {
+export function HousingActions({ term }: HousingActionsProps) {
   const [interimDrawerOpen, setInterimDrawerOpen] = useState(false);
+  const [preArrivalDrawerOpen, setPreArrivalDrawerOpen] = useState(false);
+  const [housingAppDrawerOpen, setHousingAppDrawerOpen] = useState(false);
   const [placeholderDialog, setPlaceholderDialog] = useState<{
     open: boolean;
     title: string;
@@ -78,11 +81,7 @@ export function HousingActions({ term, onPreArrivalClick }: HousingActionsProps)
       title: "Housing Application",
       description: "Apply for on-term housing",
       icon: Home,
-      onClick: () =>
-        openPlaceholder(
-          "Housing Application",
-          "Complete your housing application for upcoming terms. Select your preferred room type, building preferences, and roommate requests. The application opens 6 weeks before each term."
-        ),
+      onClick: () => setHousingAppDrawerOpen(true),
     },
     {
       id: "interim-app",
@@ -110,7 +109,7 @@ export function HousingActions({ term, onPreArrivalClick }: HousingActionsProps)
       title: "Pre-Arrival Tasks",
       description: "Finish remaining steps",
       icon: CheckSquare,
-      onClick: onPreArrivalClick,
+      onClick: () => setPreArrivalDrawerOpen(true),
     },
     {
       id: "self-service",
@@ -168,10 +167,22 @@ export function HousingActions({ term, onPreArrivalClick }: HousingActionsProps)
         </div>
       </div>
 
+      <HousingApplicationDrawer
+        open={housingAppDrawerOpen}
+        onOpenChange={setHousingAppDrawerOpen}
+        defaultTerm={term}
+      />
+
       <InterimDrawer
         open={interimDrawerOpen}
         onOpenChange={setInterimDrawerOpen}
         defaultTerm={term}
+      />
+
+      <PreArrivalDrawer
+        open={preArrivalDrawerOpen}
+        onOpenChange={setPreArrivalDrawerOpen}
+        term={term}
       />
 
       <Dialog
@@ -203,7 +214,7 @@ function ActionRow({ action }: { action: Action }) {
         hover:bg-green-50 focus:bg-green-100
         focus:outline-none focus:ring-2 focus:ring-inset focus:ring-green-700
         border-l-4 border-transparent hover:border-green-700
-        min-h-[44px] group
+        min-h-[44px] group cursor-pointer
       "
     >
       <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-green-100 group-hover:bg-green-200 transition-colors">

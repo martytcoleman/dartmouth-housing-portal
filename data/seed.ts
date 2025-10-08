@@ -57,7 +57,7 @@ export const DINING: Record<TermCode, { plan: string }> = {
 export const PRE_ARRIVAL_STEPS = [
   "Confirm Contact Info",
   "Select Time Slot",
-  "Sign Contract",
+  "Sign Contracts",
   "Done",
 ] as const;
 

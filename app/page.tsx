@@ -11,6 +11,8 @@ import { PreArrivalProgress } from "@/components/PreArrivalProgress";
 import { HousingActions } from "@/components/HousingActions";
 import { HousingCard } from "@/components/HousingCard";
 import { DiningCard } from "@/components/DiningCard";
+import { DeadlinesCard } from "@/components/DeadlinesCard";
+import { PreArrivalTaskManager } from "@/components/PreArrivalTaskManager";
 import { EventLog } from "@/components/EventLog";
 import { LiveRegion } from "@/components/A11yHelpers";
 import { ContactInfoDialog } from "@/components/ContactInfoDialog";
@@ -38,21 +40,13 @@ function HomePage() {
     }
   };
 
-  const handlePreArrivalAdvance = () => {
-    if (currentStep < PRE_ARRIVAL_STEPS.length - 1) {
-      const nextStep = currentStep + 1;
-      setPreArrivalStep(term, nextStep);
-      setLiveMessage(
-        `Pre-arrival progress advanced to: ${PRE_ARRIVAL_STEPS[nextStep]}`
-      );
-      addEvent("prearrival_next", { term, step: nextStep });
-    }
-  };
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-gradient-to-r from-green-800 to-green-700 text-white shadow-lg">
+    <PreArrivalTaskManager term={term}>
+      {(openPreArrivalTask) => (
+        <div className="flex flex-col min-h-screen bg-gray-50">
+          {/* Header */}
+          <header className="bg-gradient-to-r from-green-800 to-green-700 text-white shadow-lg">
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -88,7 +82,11 @@ function HomePage() {
           {currentStep < PRE_ARRIVAL_STEPS.length - 1 && (
             <div className="mt-4">
               <Button
-                onClick={handlePreArrivalAdvance}
+                onClick={() => {
+                  // Determine which task to open based on current step
+                  const taskMap = ["contact", "timeslot", "contract"];
+                  openPreArrivalTask(taskMap[currentStep] || null);
+                }}
                 size="lg"
                 className="min-h-[44px]"
               >
@@ -102,21 +100,22 @@ function HomePage() {
         <div className="flex flex-col lg:flex-row">
           {/* Left Column: Housing Actions (Edge-anchored for Fitts' Law - infinite width target) */}
           <div className="lg:w-[380px] lg:min-h-[600px] flex-shrink-0 shadow-sm">
-            <HousingActions term={term} onPreArrivalClick={handlePreArrivalAdvance} />
+            <HousingActions term={term} />
             <LiveRegion id="status" />
           </div>
 
           {/* Center & Right Columns */}
           <div className="flex-1 max-w-6xl mx-auto w-full">
             <div className="grid gap-6 lg:grid-cols-2 px-4 py-6 sm:px-6 lg:px-8">
-              {/* Center Column: Housing Card */}
-              <div>
+              {/* Left Column: Housing Card */}
+              <div className="space-y-6">
                 <HousingCard term={term} />
               </div>
 
-              {/* Right Column: Dining Card */}
-              <div>
-                <DiningCard term={term} />
+              {/* Right Column: Deadlines & Dining */}
+              <div className="space-y-6">
+                <DeadlinesCard term={term} onTaskClick={openPreArrivalTask} />
+                <DiningCard term={term} onChangePlanClick={() => openPreArrivalTask("mealplan")} />
               </div>
             </div>
           </div>
@@ -160,6 +159,8 @@ function HomePage() {
       {/* Event Log */}
       <EventLog />
     </div>
+      )}
+    </PreArrivalTaskManager>
   );
 }
 

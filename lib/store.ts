@@ -13,6 +13,13 @@ type Store = {
   preArrivalByTerm: Record<TermCode, number>;
   setPreArrivalStep: (term: TermCode, step: number) => void;
 
+  // Additional pre-arrival tasks (not in progress bar)
+  greekHousingCompleted: Record<TermCode, boolean>;
+  setGreekHousingCompleted: (term: TermCode, completed: boolean) => void;
+
+  mealPlanCompleted: Record<TermCode, boolean>;
+  setMealPlanCompleted: (term: TermCode, completed: boolean) => void;
+
   // Dining plans per term
   diningByTerm: Record<TermCode, string>;
   setDiningPlan: (term: TermCode, plan: string) => void;
@@ -34,6 +41,26 @@ export const useStore = create<Store>()(
       setPreArrivalStep: (term, step) =>
         set((state) => ({
           preArrivalByTerm: { ...state.preArrivalByTerm, [term]: step },
+        })),
+
+      greekHousingCompleted: {
+        "2025-09": false,
+        "2026-01": false,
+        "2026-03": false,
+      },
+      setGreekHousingCompleted: (term, completed) =>
+        set((state) => ({
+          greekHousingCompleted: { ...state.greekHousingCompleted, [term]: completed },
+        })),
+
+      mealPlanCompleted: {
+        "2025-09": false,
+        "2026-01": false,
+        "2026-03": false,
+      },
+      setMealPlanCompleted: (term, completed) =>
+        set((state) => ({
+          mealPlanCompleted: { ...state.mealPlanCompleted, [term]: completed },
         })),
 
       diningByTerm: {

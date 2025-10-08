@@ -28,7 +28,7 @@ type InterimDrawerProps = {
   defaultTerm: TermCode;
 };
 
-const STEPS = ["Confirm term", "Choose dates", "Review", "Submit"] as const;
+const STEPS = ["Select break period", "Choose dates", "Review", "Submit"] as const;
 
 export function InterimDrawer({
   open,
@@ -102,8 +102,8 @@ export function InterimDrawer({
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
-        <SheetHeader>
+      <SheetContent className="w-full sm:max-w-lg overflow-y-auto px-6">
+        <SheetHeader className="px-0">
           <SheetTitle>Interim Application</SheetTitle>
           <SheetDescription>
             Apply for interim housing during break periods
@@ -111,7 +111,7 @@ export function InterimDrawer({
         </SheetHeader>
 
         {/* Stepper */}
-        <div className="mt-6 mb-8">
+        <div className="mt-6 mb-8 px-2">
           <div className="flex justify-between">
             {STEPS.map((step, index) => {
               const isCompleted = index < currentStep;
@@ -152,7 +152,7 @@ export function InterimDrawer({
           {currentStep === 0 && (
             <div className="space-y-4">
               <div>
-                <Label htmlFor="term">Select term</Label>
+                <Label htmlFor="term">Which break period?</Label>
                 <Select
                   value={term}
                   onValueChange={(value) => setTerm(value as TermCode)}
@@ -171,7 +171,10 @@ export function InterimDrawer({
               </div>
               <div className="rounded-lg bg-green-50 p-4 border border-green-200">
                 <div className="text-sm text-green-900">
-                  <strong>Selected term:</strong> {TERMS[term].label}
+                  <strong>Break period:</strong> After {TERMS[term].label} term
+                </div>
+                <div className="text-xs text-green-800 mt-1">
+                  Housing available during winter, spring, or summer breaks
                 </div>
               </div>
             </div>
@@ -266,7 +269,7 @@ export function InterimDrawer({
         </div>
 
         {/* Sticky footer with buttons */}
-        <div className="mt-8 flex justify-between border-t pt-4">
+        <div className="mt-8 flex justify-between border-t pt-4 -mx-6 px-6">
           <Button
             variant="outline"
             onClick={handleBack}
